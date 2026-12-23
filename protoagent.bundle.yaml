@@ -1,5 +1,5 @@
-# A protoAgent plugin BUNDLE (ADR 0040) — the Engineer archetype: a hands-on
-# pair-programming NAVIGATOR for the operator's own machine. This is the dedicated
+# A protoAgent plugin BUNDLE (ADR 0040) — the Engineer archetype: the hands-on
+# CODING AGENT for the operator's own machine. This is the dedicated
 # bundle repo protoAgent's archetype-catalog.json `engineer` row installs; the persona
 # ships as protoAgent's `engineer` soul preset, and its two skills (repo-onboard,
 # debug-loop) ship as protoAgent's in-tree `engineer` plugin, which this bundle turns on.
@@ -7,10 +7,12 @@
 # Install (onto any host):  python -m server plugin install <this-repo-url>
 # — or pick "Engineer" in the new-agent picker.
 #
-# NAVIGATOR, NOT SOLVER. The operator drives and authors every change; the agent
-# orients, reproduces, points at evidence with `show_code`, asks for the operator's
-# hypothesis first, reviews their diff, and runs the checks. It edits or commits only
-# when the operator's latest message says so. See README.md for why.
+# HANDS-ON, UI INCLUDED. The agent writes and changes the code itself — features and
+# fixes, UI included — and explains each change. The operator follows it in the Code
+# pane and the live Preview, picks elements to point it at, and can undo a turn or flip
+# between variations. Commands go through run_command's approval prompt; commits,
+# pushes, labels, merges and other GitHub writes happen only when the operator's latest
+# message asks; GitHub access starts read-only. See README.md for why.
 #
 # CORE FLOOR — protoAgent >= 0.182.0 (bundles carry no min-version, so it is stated
 # here and in the README, not enforced):
@@ -52,7 +54,7 @@
 #     that run without asking.
 #
 # MODEL — deliberately unset: the agent uses the host's model connection (Settings ▸
-# Host). A navigator turn reads a lot of code; a strong model with prompt caching is
+# Host). An Engineer turn reads and writes a lot of code; a strong model with prompt caching is
 # the comfortable choice.
 #
 # ATLAS needs Node.js >= 20 to lay out diagrams: the `node` on PATH, or protoAgent's
@@ -73,23 +75,25 @@ name: Engineer
 # run the Release workflow by hand).
 version: 0.3.0
 description: >-
-  A hands-on pair-programming navigator for the operator's own machine. Point it at a
-  repo (a git URL or a folder) and it clones or registers it, proves the toolchain,
-  writes a short repo card, and gives a guided tour; point it at a bug and it walks
-  you through it one checkpoint per turn — reproduce, narrow, your hypothesis first,
-  you write the fix, it reviews and runs the checks, you commit. It points at code in
-  the console's code pane, opens your editor on the line when you're about to type,
-  gives you a real terminal beside chat, and reads GitHub (issues, PRs, CI) to get up to
+  The hands-on coding agent for the operator's own machine: it writes and changes the
+  code itself, UI included, and explains what it changed and why. Point it at a repo (a
+  git URL or a folder) and it clones or registers it, proves the toolchain, writes a
+  short repo card, and gives a guided tour; ask for a feature or a fix and it builds it —
+  reproduce, narrow, edit, run the checks, explain. You follow each change in the
+  console's Code pane and live Preview, pick elements to point it at, and can undo a turn
+  or flip between variations. It gives you a real terminal beside chat, opens your editor
+  on a line when you want to take over, and reads GitHub (issues, PRs, CI) to get up to
   speed. With Atlas it maps the repo's architecture as a drill-down diagram that lives in
-  the repo (architecture/, committed with the code) and tours it in presenter mode. It
-  never edits, commits, or posts to GitHub unless you ask.
+  the repo (architecture/, committed with the code) and tours it in presenter mode. Its
+  commands ask for approval (read-only git excepted), GitHub access starts read-only,
+  and it never commits, pushes, or posts to GitHub unless you ask.
 
 # The core version this pin set was last verified against (ADR 0049) — metadata, not
 # enforced. See CORE FLOOR above.
 verified_against: 0.183.0
 
 plugins:
-  - { id: engineer,  builtin: true }                                                  # the navigator skills: repo-onboard + debug-loop (off for every other agent)
+  - { id: engineer,  builtin: true }                                                  # the Engineer skills: repo-onboard + debug-loop (off for every other agent)
   - { id: craft,     builtin: true }                                                  # /code-review, /grill, /due-diligence — rituals the operator can type
   - { id: friction,  builtin: true }                                                  # harness-friction ledger — a rough edge leaves evidence
   - { id: delegates, builtin: true }                                                  # delegate_to — an optional coding agent, only on the operator's say-so
@@ -151,13 +155,13 @@ config:                                              # recommended defaults (you
   # GitHub over the `gh` CLI (needs `gh` installed + authenticated on the host, or a token
   # in Settings ▸ GitHub). READ-ONLY by default: issues, PRs, diffs, CI status and repo
   # files — for getting up to speed and reading the CI failure you're debugging. The
-  # navigator never posts, pushes, labels or merges on its own; `write: true` (the
+  # agent never posts, pushes, labels or merges on its own; `write: true` (the
   # *Allow GitHub writes* switch above, or Settings ▸ GitHub) binds the write tools for when you ask.
   # No `default_repo`: the plugin derives repos from the projects you onboard.
   # Terminal (v0.9.0+): split panes, login shells, and agent terminal tools gated by
-  # `agent_access`. READ for a navigator: the agent can list and read your terminals ("what's
+  # `agent_access`. READ for Engineer: the agent can list and read your terminals ("what's
   # this error?"), but can't run commands in them. `terminal_run` would bypass run_command's
-  # approval prompt and auto-approve list. The operator drives the shell. Raise to `run` in
+  # approval prompt and auto-approve list. The terminal is the operator's shell. Raise to `run` in
   # Settings ▸ Plugins ▸ Terminal if you want the agent to run commands in its own visible
   # "Agent" tab; `off` hides your terminals from it entirely.
   terminal:
@@ -194,4 +198,4 @@ archetype:
   label: Engineer
   icon: Compass
   soul_preset: engineer
-  blurb: A hands-on pair-programming navigator — onboards any repo, reproduces the bug, and points at the evidence; you write the fix, it reviews. A code pane beside chat, a real terminal, and your editor one click away.
+  blurb: The hands-on coding agent — onboards any repo, then builds features and fixes, UI included, and explains each change. Watch it in the Code pane and live Preview, undo a turn or flip variations; commits and GitHub writes only when you ask.

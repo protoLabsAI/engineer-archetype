@@ -1,17 +1,18 @@
 # engineer-archetype
 
 The **Engineer** archetype bundle for [protoAgent](https://github.com/protoLabsAI/protoAgent):
-a hands-on pair-programming **navigator** for your own machine. Point it at a repo (a git
-URL or a folder) and it clones or registers it, proves the toolchain, writes a short repo
-card, and gives you a guided tour. Point it at a bug and it walks you through it **one
-checkpoint per turn**: it reproduces, narrows, asks for *your* hypothesis first, puts the
-evidence in front of you, and lets **you** write the fix. Then it reviews your diff, runs
-the checks, and you commit.
+a hands-on coding agent for your own machine that **writes and changes the code itself**, UI
+included. Point it at a repo (a git URL or a folder) and it clones or registers it, proves
+the toolchain, writes a short repo card, and gives you a guided tour. Ask for a feature or a
+fix and it builds it: it reproduces, narrows, edits the code, runs the checks, and explains
+what it changed and why. You watch the change land in the console's **Code** pane and the
+live **Preview**, pick an element on the page to point it at, and can undo a turn or flip
+between variations. Commits, pushes and GitHub posts still wait for you to ask.
 
-## Navigator, not solver, and why
+## Hands-on, and why it explains its work
 
-Most coding agents are solvers: you describe the problem and watch the diff appear. That's
-fast, and it costs you the understanding. Two recent studies measured it:
+Coding agents are fast, and that speed can cost you the understanding of your own code. Two
+recent studies measured it:
 
 - **Balepur et al., "(Im)Paired Programming: Coding Agents Improve Productivity but Harm
   Understanding"** ([arXiv 2607.26375](https://arxiv.org/abs/2607.26375)). Coding agents
@@ -24,27 +25,27 @@ fast, and it costs you the understanding. Two recent studies measured it:
   questions, requested explanations, or debugged themselves with AI as a sounding board kept
   most of the learning; those who delegated generation and debugging did not.
 
-So this persona is built around the patterns that preserve understanding:
+So Engineer does the work, and keeps you able to follow, check and reverse it:
 
 | Rule | What it means in practice |
 |---|---|
-| **You author the change** | It never edits, writes, deletes, or commits unless your *latest* message says so ("apply it", "commit it"). It describes the fix in words, not replacement code, unless you ask. |
-| **One checkpoint per turn** | One step (map, reproduce, narrow, locate, verify), the evidence, then a question. It doesn't chain steps on its own momentum. Repo setup is the exception: that's plumbing. |
-| **Your hypothesis first** | Until you've offered one, it shows evidence, never the conclusion: no "there it is". Say "just tell me" and it will. |
-| **Evidence with `path:line`** | Every claim cites a location or a command it actually ran and its real output. |
-| **Point, don't paste** | It opens the exact lines in the console's code pane with `show_code` and a one-line note (a fact or a question, not the diagnosis). When you're about to type, `open_in_editor` puts your cursor on the line. |
-| **GitHub is yours to post to** | It reads issues, PRs, diffs and CI runs freely, but never opens, comments on, labels, closes or merges anything, and never pushes, unless you ask in your latest message. By default it drafts the text for you to post. |
-| **Teach the why** | A sentence or two on any non-obvious contract or quirk, so you can explain the bug yourself afterwards. |
+| **It builds the change** | It writes and edits the code for features and fixes, UI included, in the project you onboarded. You see each change in the Code pane's **Diff** tab and the live Preview. |
+| **Every change is reversible** | Undo a turn, or flip between variations, until you have the one you want. |
+| **Explain the change** | Each change comes with what it touched, why, and how it was checked: evidence with `path:line`, or a command it actually ran and its real output. |
+| **Point at what matters** | It opens the exact lines in the Code pane with `show_code` and a one-line note. Pick an element in the Preview to point it at the UI you mean; `open_in_editor` puts your cursor on a line when you want to take over. |
+| **Commands ask first** | Everything it runs goes through `run_command` and its approval prompt, except the read-only git commands on the auto-approve list (see below). |
+| **Commits and GitHub are on request** | It never commits, pushes, opens, comments on, labels, closes or merges anything unless you ask in your latest message. GitHub access starts **read-only**: it reads issues, PRs, diffs and CI runs freely, and the write tools aren't bound until you turn them on. |
+| **Teach the why** | A sentence or two on any non-obvious contract or quirk, so you can explain the change yourself afterwards. |
 
-The flow (the `debug-loop` skill): orient → reproduce → narrow → *your* hypothesis → locate
-→ **you** fix → it reviews and verifies → **you** commit, with a message that explains why.
-It ends with a three-bullet recap (cause, fix, how it was verified) you could say out loud.
+The bug flow (the `debug-loop` skill): orient → reproduce → narrow → locate → fix → verify →
+**you** commit when you ask, with a message that explains why. It ends with a three-bullet
+recap (cause, fix, how it was verified) you could say out loud.
 
 ## What's inside
 
 | plugin | source | role |
 |---|---|---|
-| `engineer` | builtin (protoAgent ≥ 0.180.0) | the navigator skills: `repo-onboard` (setup, architecture overview — the Atlas model when there is one — and a guided tour) and `debug-loop` (seven guided steps, plus an appendix on why LLM/agent apps "stop without answering"). Off for every other agent. |
+| `engineer` | builtin (protoAgent ≥ 0.180.0) | the Engineer skills: `repo-onboard` (setup, architecture overview — the Atlas model when there is one — and a guided tour) and `debug-loop` (seven guided steps, plus an appendix on why LLM/agent apps "stop without answering"). Off for every other agent. |
 | `craft` | builtin | `/code-review`, `/grill`, `/due-diligence` and friends, rituals you type |
 | `friction` | builtin | harness-friction ledger: a rough edge leaves evidence instead of vanishing |
 | `delegates` | builtin | `delegate_to`, for an optional coding agent, used only when you say so |
@@ -59,13 +60,14 @@ bundle names them, so there's one copy of each to keep correct.
 ### The terminal is yours
 
 The terminal plugin gives **you** a real shell (xterm.js on a PTY) in the console, next to
-the chat and the code pane. It's the driver's seat: run the app, poke at it, `git commit`.
+the chat and the code pane. It's your shell: run the app, poke at it, `git commit`.
 The agent runs its own commands through `run_command`, which you approve. From
 terminal-plugin v0.9.0 the agent can also **read** your terminals (`terminal_list`,
 `terminal_read`), so "what's this error?" works on the output you're looking at. This
 archetype sets `terminal.agent_access: read`, so the agent can't run commands in your
 terminals. `run` (the plugin's own default) would let it run them in a visible "Agent" tab
-without run_command's approval prompt, which is driver behaviour, not navigator behaviour.
+without run_command's approval prompt, and this archetype keeps every command the agent
+runs behind that prompt.
 Change it in Settings ▸ Plugins ▸ Terminal (`run` / `read` / `off`). v0.9.0 also brings split panes
 (`⌘D` / `⌘⇧D`), standard `⌘C`/`⌘V`/`⌘F`/`⌘K` shortcuts, and login shells, so `~/.zprofile`
 runs and PATH matches your usual terminal. The terminal's WebSocket is gated by the operator bearer, via a single-use ticket
@@ -82,7 +84,7 @@ the code like any other file. Click an element to zoom in; its code links open t
 lines in the console's **code pane**. Tours (`architecture/atlas.tours.json`) play as
 slides in presenter mode.
 
-How the navigator uses it (core's `repo-onboard`, protoAgent ≥ the release with #4242):
+How Engineer uses it (core's `repo-onboard`, protoAgent ≥ the release with #4242):
 
 - **The repo already has `architecture/`** → that model *is* the onboarding overview: it
   validates it (problems are findings, not fixes), opens it beside chat, and offers to
@@ -170,7 +172,7 @@ aren't asked:
 |---|---|---|
 | `onboarding.root` | `~/code`: clones land in `~/code/<repo>`; `register_local_project` accepts folders under it | Settings ▸ Capabilities ▸ Project onboarding |
 | `onboarding.allow` | `["github.com/*"]`: any GitHub repo, private ones through your git credentials. Choosing this archetype is that consent; narrow it to `github.com/your-org/*` if you want less | same |
-| `onboarding.write_default` | `true`, so "apply it" works when you ask | same |
+| `onboarding.write_default` | `true`: registered projects are read-write, so the agent can make its changes there | same |
 | `filesystem.allow_run` / `run_requires_approval` | on / on: every command asks, except the list below | Settings ▸ Tools ▸ Filesystem |
 | `filesystem.run_auto_approve` | read-only git: `git status`, `git diff`, `git log`, `git show`, `git branch --show-current` | same |
 | `filesystem.code_pane` | `true`: binds `show_code` and the console's Code pane | same (Tools ▸ Filesystem ▸ Shell & filesystem tools) |
@@ -206,8 +208,8 @@ turn in the console. Permanent deletes always ask.
 
 ### A coding delegate (optional)
 
-The navigator doesn't need one. If you want "you do it" to hand a well-specified fix to a
-coding agent, register an ACP delegate in **Settings ▸ Delegates**, e.g. Claude Code via
+Engineer writes code itself, so it doesn't need one. If you want it to hand a well-specified
+fix to another coding agent, register an ACP delegate in **Settings ▸ Delegates**, e.g. Claude Code via
 `claude-agent-acp`. Use the **absolute** path to the binary: the agent process may not see
 your shell's PATH. Set its `workdir` to your onboarding root, and name the project path in
 the brief. The persona uses `delegate_to` only on your explicit instruction.
