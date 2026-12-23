@@ -73,7 +73,7 @@ name: Engineer
 # plugin-release.yml (.github/workflows/release.yml); protoAgent's bundle loader ignores it.
 # Bump it in the PR that ships the release, then merge as `chore: release vX.Y.Z` (or
 # run the Release workflow by hand).
-version: 0.3.0
+version: 0.4.0
 description: >-
   The hands-on coding agent for the operator's own machine: it writes and changes the
   code itself, UI included, and explains what it changed and why. Point it at a repo (a
