@@ -17,9 +17,7 @@
 #
 # CORE FLOOR — protoAgent >= 0.274.0 (bundles carry no min-version, so it is stated
 # here and in the README, not enforced):
-#   * protoAgent 0.274.0 is the core release that ships the Engineer workspace
-#     (bd-kta.13);
-#   * the design-system member (v0.16.0) needs core >= 0.202.0 (the frame component);
+#   * protoAgent 0.274.0 ships the Engineer workspace;
 #   * the atlas member's manifest declares min_protoagent_version 0.182.0 (the
 #     `protoagent:code:open` view bridge its code links use); the Atlas-aware
 #     repo-onboard / engineer persona ships in core with protoAgent #4242 — on a core
@@ -102,12 +100,11 @@ plugins:
   - { id: friction,  builtin: true }                                                  # harness-friction ledger — a rough edge leaves evidence
   - { id: delegates, builtin: true }                                                  # delegate_to — an optional coding agent, only on the operator's say-so
   - { id: agent_browser, builtin: true }                                              # live Preview and before/after checks
-  - { id: design-system, url: https://github.com/protoLabsAI/design-system-plugin, ref: v0.16.0 }  # design-system checks on Preview picks (needs core >= 0.202.0)
   - { id: terminal,  url: https://github.com/protoLabsAI/terminal-plugin, ref: v0.11.1 }  # the OPERATOR's shell beside chat; the agent may READ it (agent_access: read)
   - { id: github,    url: https://github.com/protoLabsAI/github-plugin,   ref: v0.13.0 }  # READ tools over `gh` (issues, PRs, diffs, CI, files); writes off by default
   - { id: atlas,     url: https://github.com/protoLabsAI/atlas-plugin,    ref: v0.2.7 }  # drill-down architecture map from the repo's architecture/*.c4 (LikeC4); tours + presenter, live agent navigation, recording mode; needs Node >= 20
 
-enabled: [engineer, craft, friction, delegates, agent_browser, design-system, terminal, github, atlas]   # suggested turn-on list
+enabled: [engineer, craft, friction, delegates, agent_browser, terminal, github, atlas]   # suggested turn-on list
 
 # Create-time setup prompts (#2934, core >= 0.144.0) — the set-up step in the Setup
 # Wizard and the New Agent panel renders these and writes each answer at its key.

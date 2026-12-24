@@ -50,10 +50,11 @@ recap (cause, fix, how it was verified) you could say out loud.
 | `friction` | builtin | harness-friction ledger: a rough edge leaves evidence instead of vanishing |
 | `delegates` | builtin | `delegate_to`, for an optional coding agent, used only when you say so |
 | `agent_browser` | builtin | live **Preview** of your app and before/after screenshots to check UI changes |
-| `design-system` | [design-system-plugin](https://github.com/protoLabsAI/design-system-plugin) | design-system checks on what you pick in the **Preview** (components, tokens) |
 | `terminal` | [terminal-plugin](https://github.com/protoLabsAI/terminal-plugin) | **your** terminal: a real PTY shell in a console view beside chat |
 | `github` | [github-plugin](https://github.com/protoLabsAI/github-plugin) | GitHub over the `gh` CLI, **read-only by default**: issues, PRs, diffs, CI status, repo files |
 | `atlas` | [atlas-plugin](https://github.com/protoLabsAI/atlas-plugin) | a drill-down **architecture map** of the repo, from a LikeC4 model in the repo's `architecture/`, with guided tours in presenter mode |
+
+protoLabs projects can also install [design-system-plugin](https://github.com/protoLabsAI/design-system-plugin) separately; it isn't in this bundle because it checks Preview picks against protoLabs' own design system whatever project is open.
 
 The persona is protoAgent's `engineer` soul preset (`config/soul-presets/engineer.md` in
 core). The skills are core's in-tree `engineer` plugin. Both ship with protoAgent, and this
@@ -143,8 +144,7 @@ python -m server plugin install https://github.com/protoLabsAI/engineer-archetyp
 **Core floor: protoAgent >= 0.274.0.** Bundles can't enforce a minimum version, so here's
 what an older core misses:
 
-- protoAgent 0.274.0 is the core release that ships the Engineer workspace (bd-kta.13);
-- the `design-system` member (v0.16.0) needs 0.202.0 (its frame component);
+- protoAgent 0.274.0 ships the Engineer workspace;
 - the `atlas` member needs 0.182.0 (its manifest's `min_protoagent_version`; code links use
   the `protoagent:code:open` view bridge). The Atlas-aware onboarding (use or offer the
   `architecture/` model, Atlas tours) ships in core with protoAgent #4242; on an older core
