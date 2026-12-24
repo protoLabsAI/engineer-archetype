@@ -13,10 +13,10 @@
 # between variations. Shell commands use run_command's approval prompt. Preview asks
 # before starting the dev server. Commits, pushes, labels, merges and other GitHub
 # writes happen only when the operator's latest message asks. GitHub access starts
-# read-only. See README.md for why.
+# read-only. See docs/why-it-explains.md for why.
 #
 # CORE FLOOR — protoAgent >= 0.274.0 (bundles carry no min-version, so it is stated
-# here and in the README, not enforced):
+# here and in docs/install.md, not enforced):
 #   * protoAgent 0.274.0 ships the Engineer workspace;
 #   * the atlas member's manifest declares min_protoagent_version 0.182.0 (the
 #     `protoagent:code:open` view bridge its code links use); the Atlas-aware
@@ -143,7 +143,7 @@ config:                                              # recommended defaults (you
     # pointing at exact lines beside chat.
     code_pane: true
     # `open_in_editor` (core >= 0.176.0) — the operator's editor at path:line. zed is the
-    # house default (and the Zed Agent Panel pairs with it, see README); `code -g` or
+    # house default (and the Zed Agent Panel pairs with it, see docs/zed.md); `code -g` or
     # `cursor -g` for VS Code / Cursor, or "" to unbind the tool.
     editor_command: zed
   # Project onboarding (#2555): where `onboard_project` clones and which sources it may
