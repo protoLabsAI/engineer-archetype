@@ -1,8 +1,8 @@
 # A protoAgent plugin BUNDLE (ADR 0040) — the Engineer archetype: the hands-on
 # CODING AGENT for the operator's own machine. This is the dedicated
 # bundle repo protoAgent's archetype-catalog.json `engineer` row installs; the persona
-# ships as protoAgent's `engineer` soul preset, and its two skills (repo-onboard,
-# debug-loop) ship as protoAgent's in-tree `engineer` plugin, which this bundle turns on.
+# ships as protoAgent's `engineer` soul preset, and its skills (repo-onboard, debug-loop,
+# workspace) ship as protoAgent's in-tree `engineer` plugin, which this bundle turns on.
 #
 # Install (onto any host):  python -m server plugin install <this-repo-url>
 # — or pick "Engineer" in the new-agent picker.
@@ -10,12 +10,15 @@
 # HANDS-ON, UI INCLUDED. The agent writes and changes the code itself — features and
 # fixes, UI included — and explains each change. The operator follows it in the Code
 # pane and the live Preview, picks elements to point it at, and can undo a turn or flip
-# between variations. Commands go through run_command's approval prompt; commits,
-# pushes, labels, merges and other GitHub writes happen only when the operator's latest
-# message asks; GitHub access starts read-only. See README.md for why.
+# between variations. Shell commands use run_command's approval prompt. Preview asks
+# before starting the dev server. Commits, pushes, labels, merges and other GitHub
+# writes happen only when the operator's latest message asks. GitHub access starts
+# read-only. See README.md for why.
 #
-# CORE FLOOR — protoAgent >= 0.182.0 (bundles carry no min-version, so it is stated
+# CORE FLOOR — protoAgent >= 0.274.0 (bundles carry no min-version, so it is stated
 # here and in the README, not enforced):
+#   * protoAgent 0.274.0 ships the Engineer workspace (bd-kta.13). The design-system
+#     plugin v0.16.0 needs core >= 0.202.0 for the frame component;
 #   * the atlas member's manifest declares min_protoagent_version 0.182.0 (the
 #     `protoagent:code:open` view bridge its code links use); the Atlas-aware
 #     repo-onboard / engineer persona ships in core with protoAgent #4242 — on a core
@@ -90,18 +93,20 @@ description: >-
 
 # The core version this pin set was last verified against (ADR 0049) — metadata, not
 # enforced. See CORE FLOOR above.
-verified_against: 0.183.0
+verified_against: 0.274.0
 
 plugins:
-  - { id: engineer,  builtin: true }                                                  # the Engineer skills: repo-onboard + debug-loop (off for every other agent)
+  - { id: engineer,  builtin: true }                                                  # the Engineer skills: repo-onboard + debug-loop + workspace (off for every other agent)
   - { id: craft,     builtin: true }                                                  # /code-review, /grill, /due-diligence — rituals the operator can type
   - { id: friction,  builtin: true }                                                  # harness-friction ledger — a rough edge leaves evidence
   - { id: delegates, builtin: true }                                                  # delegate_to — an optional coding agent, only on the operator's say-so
+  - { id: agent_browser, builtin: true }                                              # live Preview and before/after checks
   - { id: terminal,  url: https://github.com/protoLabsAI/terminal-plugin, ref: v0.11.1 }  # the OPERATOR's shell beside chat; the agent may READ it (agent_access: read)
   - { id: github,    url: https://github.com/protoLabsAI/github-plugin,   ref: v0.13.0 }  # READ tools over `gh` (issues, PRs, diffs, CI, files); writes off by default
   - { id: atlas,     url: https://github.com/protoLabsAI/atlas-plugin,    ref: v0.2.7 }  # drill-down architecture map from the repo's architecture/*.c4 (LikeC4); tours + presenter, live agent navigation, recording mode; needs Node >= 20
+  - { id: design-system, url: https://github.com/protoLabsAI/design-system-plugin, ref: v0.16.0 }  # match Preview picks to the project's design system
 
-enabled: [engineer, craft, friction, delegates, terminal, github, atlas]   # suggested turn-on list
+enabled: [engineer, craft, friction, delegates, agent_browser, terminal, github, atlas, design-system]   # suggested turn-on list
 
 # Create-time setup prompts (#2934, core >= 0.144.0) — the set-up step in the Setup
 # Wizard and the New Agent panel renders these and writes each answer at its key.
