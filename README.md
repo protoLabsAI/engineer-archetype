@@ -53,7 +53,8 @@ recap (cause, fix, how it was verified) you could say out loud.
 | `terminal` | [terminal-plugin](https://github.com/protoLabsAI/terminal-plugin) | **your** terminal: a real PTY shell in a console view beside chat |
 | `github` | [github-plugin](https://github.com/protoLabsAI/github-plugin) | GitHub over the `gh` CLI, **read-only by default**: issues, PRs, diffs, CI status, repo files |
 | `atlas` | [atlas-plugin](https://github.com/protoLabsAI/atlas-plugin) | a drill-down **architecture map** of the repo, from a LikeC4 model in the repo's `architecture/`, with guided tours in presenter mode |
-| `design-system` | [design-system-plugin](https://github.com/protoLabsAI/design-system-plugin) | matches elements you pick in Preview to the project's design system |
+
+protoLabs projects can also install [design-system-plugin](https://github.com/protoLabsAI/design-system-plugin) separately; it isn't in this bundle because it checks Preview picks against protoLabs' own design system whatever project is open.
 
 The persona is protoAgent's `engineer` soul preset (`config/soul-presets/engineer.md` in
 core). The skills are core's in-tree `engineer` plugin. Both ship with protoAgent, and this
@@ -143,8 +144,7 @@ python -m server plugin install https://github.com/protoLabsAI/engineer-archetyp
 **Core floor: protoAgent >= 0.274.0.** Bundles can't enforce a minimum version, so here's
 what an older core misses:
 
-- protoAgent 0.274.0 ships the Engineer workspace (bd-kta.13). The `design-system` plugin
-  v0.16.0 needs core >= 0.202.0 for the frame component.
+- protoAgent 0.274.0 ships the Engineer workspace;
 - the `atlas` member needs 0.182.0 (its manifest's `min_protoagent_version`; code links use
   the `protoagent:code:open` view bridge). The Atlas-aware onboarding (use or offer the
   `architecture/` model, Atlas tours) ships in core with protoAgent #4242; on an older core
@@ -285,7 +285,7 @@ you're debugging.
 
 ## Pin lifecycle (ADR 0049)
 
-The external members (`terminal`, `github`, `atlas`, `design-system`) are pinned to release tags, each a **floor**:
+The external members (`terminal`, `github`, `atlas`) are pinned to release tags, each a **floor**:
 installs take its newest *compatible* release (caret semantics; for 0.x the minor is the
 boundary). `scripts/verify_bundle.py`, run by `.github/workflows/verify-bundle.yml` on
 every PR and weekly, installs this manifest into a scratch agent on a fresh protoAgent
