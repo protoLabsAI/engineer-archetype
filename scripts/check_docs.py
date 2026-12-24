@@ -26,7 +26,8 @@ def leaves(node: dict, prefix: str = "") -> set[str]:
 
 
 def main() -> int:
-    bundle = yaml.safe_load((ROOT / "protoagent.bundle.yaml").read_text())
+    source = (ROOT / "protoagent.bundle.yaml").read_text()
+    bundle = yaml.safe_load(source)
     problems = []
     for page, expected in (
         ("whats-inside.md", {p["id"] for p in bundle["plugins"]}),
@@ -36,16 +37,19 @@ def main() -> int:
         problems += [f"docs/{page} is missing `{x}`" for x in sorted(expected - found)]
         problems += [f"docs/{page} lists `{x}`, which the bundle doesn't have" for x in sorted(found - expected)]
 
-    floor = bundle["verified_against"]
+    # The minimum version lives in a comment: bundles have no field for it. It is not
+    # `verified_against`, which moves on every re-check.
+    floor = re.search(r"CORE FLOOR\W+protoAgent >= ([\d.]+\d)", source)
+    floor = floor.group(1) if floor else "(no CORE FLOOR line)"
     if f"protoAgent {floor} or later" not in (DOCS / "install.md").read_text():
-        problems.append(f"docs/install.md doesn't name protoAgent {floor}, the manifest's verified_against")
+        problems.append(f"docs/install.md doesn't name protoAgent {floor}, the manifest's CORE FLOOR")
 
     pages = {p.name for p in DOCS.glob("*.md")} - {"README.md"}
     for index, prefix in ((ROOT / "README.md", "docs/"), (DOCS / "README.md", "")):
         text = index.read_text()
         problems += [f"{index.relative_to(ROOT)} doesn't list {p}" for p in sorted(pages) if f"]({prefix}{p})" not in text]
     for page in [ROOT / "README.md", *DOCS.glob("*.md")]:
-        for target, anchor in re.findall(r'(?:\]\(|src=")(?!https?:)([^)#"]*)(#[^)"]*)?[)"]', page.read_text()):
+        for target, anchor in re.findall(r'(?:\]\(|src=")(?![a-z]+:)([^)#"]*)(#[^)"]*)?[)"]', page.read_text()):
             dest = page.parent / target if target else page
             if not dest.exists():
                 problems.append(f"{page.name} links to {target}, which doesn't exist")
