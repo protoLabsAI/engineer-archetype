@@ -33,7 +33,7 @@ So Engineer does the work, and keeps you able to follow, check and reverse it:
 | **Every change is reversible** | Undo a turn, or flip between variations, until you have the one you want. |
 | **Explain the change** | Each change comes with what it touched, why, and how it was checked: evidence with `path:line`, or a command it actually ran and its real output. |
 | **Point at what matters** | It opens the exact lines in the Code pane with `show_code` and a one-line note. Pick an element in the Preview to point it at the UI you mean; `open_in_editor` puts your cursor on a line when you want to take over. |
-| **Commands ask first** | Everything it runs goes through `run_command` and its approval prompt, except the read-only git commands on the auto-approve list (see below). |
+| **Commands ask first** | `run_command` asks before running shell commands except the read-only git commands on the auto-approve list (see below). Preview asks separately before starting the dev server. |
 | **Commits and GitHub are on request** | It never commits, pushes, opens, comments on, labels, closes or merges anything unless you ask in your latest message. GitHub access starts **read-only**: it reads issues, PRs, diffs and CI runs freely, and the write tools aren't bound until you turn them on. |
 | **Teach the why** | A sentence or two on any non-obvious contract or quirk, so you can explain the change yourself afterwards. |
 
@@ -45,13 +45,16 @@ recap (cause, fix, how it was verified) you could say out loud.
 
 | plugin | source | role |
 |---|---|---|
-| `engineer` | builtin (protoAgent ≥ 0.180.0) | the Engineer skills: `repo-onboard` (setup, architecture overview — the Atlas model when there is one — and a guided tour) and `debug-loop` (seven guided steps, plus an appendix on why LLM/agent apps "stop without answering"). Off for every other agent. |
+| `engineer` | builtin | the Engineer skills: `repo-onboard` (setup, architecture overview — the Atlas model when there is one — and a guided tour), `debug-loop` (seven guided steps, plus an appendix on why LLM/agent apps "stop without answering") and `workspace` (Preview picks, visual checks, variations and undo). Off for every other agent. |
 | `craft` | builtin | `/code-review`, `/grill`, `/due-diligence` and friends, rituals you type |
 | `friction` | builtin | harness-friction ledger: a rough edge leaves evidence instead of vanishing |
 | `delegates` | builtin | `delegate_to`, for an optional coding agent, used only when you say so |
+| `agent_browser` | builtin | live **Preview** of your app and before/after screenshots to check UI changes |
 | `terminal` | [terminal-plugin](https://github.com/protoLabsAI/terminal-plugin) | **your** terminal: a real PTY shell in a console view beside chat |
 | `github` | [github-plugin](https://github.com/protoLabsAI/github-plugin) | GitHub over the `gh` CLI, **read-only by default**: issues, PRs, diffs, CI status, repo files |
 | `atlas` | [atlas-plugin](https://github.com/protoLabsAI/atlas-plugin) | a drill-down **architecture map** of the repo, from a LikeC4 model in the repo's `architecture/`, with guided tours in presenter mode |
+
+protoLabs projects can also install [design-system-plugin](https://github.com/protoLabsAI/design-system-plugin) separately; it isn't in this bundle because it checks Preview picks against protoLabs' own design system whatever project is open.
 
 The persona is protoAgent's `engineer` soul preset (`config/soul-presets/engineer.md` in
 core). The skills are core's in-tree `engineer` plugin. Both ship with protoAgent, and this
@@ -66,8 +69,7 @@ terminal-plugin v0.9.0 the agent can also **read** your terminals (`terminal_lis
 `terminal_read`), so "what's this error?" works on the output you're looking at. This
 archetype sets `terminal.agent_access: read`, so the agent can't run commands in your
 terminals. `run` (the plugin's own default) would let it run them in a visible "Agent" tab
-without run_command's approval prompt, and this archetype keeps every command the agent
-runs behind that prompt.
+without `run_command`'s approval prompt, so this archetype uses `read`.
 Change it in Settings ▸ Plugins ▸ Terminal (`run` / `read` / `off`). v0.9.0 also brings split panes
 (`⌘D` / `⌘⇧D`), standard `⌘C`/`⌘V`/`⌘F`/`⌘K` shortcuts, and login shells, so `~/.zprofile`
 runs and PATH matches your usual terminal. The terminal's WebSocket is gated by the operator bearer, via a single-use ticket
@@ -139,9 +141,10 @@ Pick **Engineer** in the new-agent picker (Fleet ▸ New agent, or the setup wiz
 python -m server plugin install https://github.com/protoLabsAI/engineer-archetype
 ```
 
-**Core floor: protoAgent ≥ 0.182.0.** Bundles can't enforce a minimum version, so here's
+**Core floor: protoAgent >= 0.274.0.** Bundles can't enforce a minimum version, so here's
 what an older core misses:
 
+- protoAgent 0.274.0 ships the Engineer workspace;
 - the `atlas` member needs 0.182.0 (its manifest's `min_protoagent_version`; code links use
   the `protoagent:code:open` view bridge). The Atlas-aware onboarding (use or offer the
   `architecture/` model, Atlas tours) ships in core with protoAgent #4242; on an older core
